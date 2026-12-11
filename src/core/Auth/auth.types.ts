@@ -1,0 +1,1 @@
+/** Types utilisateur et authentification. */

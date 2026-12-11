@@ -1,0 +1,1 @@
+/** Centralisation des endpoints API. */

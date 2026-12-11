@@ -1,0 +1,1 @@
+/** Persistance du tenant actif. */
