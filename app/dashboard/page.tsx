@@ -6,6 +6,7 @@ import { usePermission } from "@/src/core/Permissions/use-permission";
 import { useAppSelector } from "@/src/store/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { schoolApi } from "@/src/core/API/school-api";
+import { FinanceDashboard } from "@/src/modules/Finance";
 
 const accountLabels = {
   staff: "Personnel",
@@ -61,6 +62,8 @@ export default function DashboardPage() {
 
   const displayRoles = roles.length ? roles.map((role) => roleLabels[role] ?? role) : [accountLabels[kind]];
   const visiblePermissions = permissions.slice(0, 8);
+
+  if (kind === "staff" && roles.includes("Accountant")) return <FinanceDashboard />;
 
   return (
     <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12">

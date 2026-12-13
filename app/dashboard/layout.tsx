@@ -29,8 +29,10 @@ const paths: Record<string, string> = {
 };
 const moduleIcons: Record<string, string> = {
   "academic-years": paths.calendar, students: paths.people, enrollments: paths.file,
-  teachers: paths.people, parents: paths.people, classes: paths.building,
+  teachers: paths.people, staff: paths.people, parents: paths.people, classes: paths.building,
   subjects: paths.book, attendance: paths.check, fees: paths.money, payments: paths.money,
+  timetables: paths.calendar,
+  "teaching-assignments": paths.people,
   homework: paths.list, documents: paths.file, notifications: paths.bell,
   "school-levels": paths.building, "finance-report": paths.chart,
   "attendance-report": paths.chart, inbox: paths.bell,
@@ -48,12 +50,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const canEditSchool = kind === "staff" && can("schools.update");
-  const staffItems: NavItem[] = workspaceModules.filter((item) => can(item.permission)).map((item) => ({ label: item.label, href: `/dashboard/${item.key}`, icon: moduleIcons[item.key] ?? paths.file }));
+  const staffItems: NavItem[] = workspaceModules.filter((item) => can(item.permission)).map((item) => ({
+    label: item.label,
+    href: item.key === "finance-report" ? "/dashboard/accounting#reports" : item.key === "payments" ? "/dashboard/accounting#payments" : `/dashboard/${item.key}`,
+    icon: moduleIcons[item.key] ?? paths.file,
+  }));
+  const accountingItem: NavItem[] = kind === "staff" && canAny(["finance.fees.view", "finance.payments.view", "finance.reports.view"]) ? [{ label: "Espace comptable", href: "/dashboard/accounting", icon: paths.money }] : [];
+  const gradebookItem: NavItem[] = kind === "staff" && canAny(["grades.evaluations.view", "grades.record"]) ? [{ label: "Cahier de notes", href: "/dashboard/gradebook", icon: paths.book }] : [];
   const portal: NavItem[] = kind === "parent" ? [{ label: "Suivi des enfants", href: "/dashboard/portal", icon: paths.people }] : kind === "student" ? [{ label: "Mon espace élève", href: "/dashboard/portal", icon: paths.book }] : [];
   const nav: NavItem[] = [
-    { label: "Accueil", href: "/dashboard", icon: paths.home }, ...portal, ...staffItems,
+    { label: "Accueil", href: "/dashboard", icon: paths.home }, ...portal, ...accountingItem, ...gradebookItem, ...staffItems,
     ...(kind === "staff" && canAny(["grades.view", "grades.record", "grades.settings.view"]) ? [{ label: "Notes et barèmes", href: "/dashboard/grades/settings", icon: paths.book }] : []),
-    ...(kind === "staff" && (can("schools.update") || can("grades.settings.view")) ? [{ label: "Configuration", href: "/dashboard/settings", icon: paths.settings }] : []),
+    ...(kind === "staff" && (can("schools.update") || can("grades.settings.view") || can("academics.years.update") || can("parents.manage")) ? [{ label: "Configuration", href: "/dashboard/settings", icon: paths.settings }] : []),
   ];
   const schoolProfileHref = canEditSchool ? "/dashboard/settings/school" : "/dashboard";
 
@@ -64,7 +72,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {tenant && kind === "staff" && can("schools.view") && <Link href={schoolProfileHref} onClick={() => setMobileOpen(false)} className="mx-3 mt-4 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3 hover:bg-blue-50"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-800"><Icon d={paths.building} /></span><span className="min-w-0 flex-1"><b className="block truncate text-xs text-slate-900">{tenant.name}</b><span className="mt-0.5 block text-[11px] text-slate-500">{canEditSchool ? "Profil de l’établissement" : "Établissement actif"}</span></span>{canEditSchool && <span className="text-[11px] font-semibold text-blue-800">Modifier</span>}</Link>}
       <nav aria-label="Navigation principale" className="mt-4 flex-1 space-y-1 overflow-y-auto px-3 pb-5"><p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Menu principal</p>
         {nav.map((item) => { const active = item.href === "/dashboard" ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`); return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${active ? "bg-blue-800 text-white shadow-sm shadow-blue-900/15" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}><Icon d={item.icon} /><span className="truncate">{item.label}</span>{active && <span className="ml-auto size-1.5 rounded-full bg-white" />}</Link>; })}
-        {kind === "staff" && (can("schools.update") || can("grades.settings.view")) && <><p className="px-3 pb-2 pt-6 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Administration</p><Link href="/dashboard/settings" onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium ${pathname.startsWith("/dashboard/settings") ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-100"}`}><Icon d={paths.settings} /><span>Réglages de l’école</span></Link>{canEditSchool && <Link href="/dashboard/settings/school" onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium ${pathname === "/dashboard/settings/school" ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-100"}`}><Icon d={paths.building} /><span>Profil établissement</span></Link>}</>}
+        {kind === "staff" && (can("schools.update") || can("grades.settings.view") || can("academics.years.update") || can("parents.manage")) && <><p className="px-3 pb-2 pt-6 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Administration</p><Link href="/dashboard/settings" onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium ${pathname.startsWith("/dashboard/settings") ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-100"}`}><Icon d={paths.settings} /><span>Réglages de l’école</span></Link>{canEditSchool && <Link href="/dashboard/settings/school" onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium ${pathname === "/dashboard/settings/school" ? "bg-blue-50 text-blue-800" : "text-slate-600 hover:bg-slate-100"}`}><Icon d={paths.building} /><span>Profil établissement</span></Link>}</>}
       </nav>
       <div className="border-t border-slate-100 p-3"><Link href="/dashboard/settings/account" className="flex items-center gap-3 rounded-xl p-2 hover:bg-slate-50"><span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">{avatar(user?.name)}</span><span className="min-w-0 flex-1"><b className="block truncate text-sm text-slate-800">{user?.name}</b><span className="block truncate text-xs text-slate-500">{user?.email}</span></span></Link><button onClick={() => void signOut()} className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-500 hover:bg-red-50 hover:text-red-700"><Icon d={paths.logout} className="size-4" />Se déconnecter</button></div>
     </aside>

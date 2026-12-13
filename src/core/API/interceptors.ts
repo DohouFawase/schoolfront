@@ -15,3 +15,15 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (!response.ok) throw new ApiError(data?.message ?? "La requête a échoué.", response.status, data?.errors);
   return data as T;
 }
+
+export async function apiDownload(path: string): Promise<Blob> {
+  const response = await fetch(`/api/backend/${path.replace(/^\/+/, "")}`, {
+    headers: { Accept: "application/pdf, application/octet-stream" },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null) as { message?: string } | null;
+    throw new ApiError(data?.message ?? "Le téléchargement a échoué.", response.status);
+  }
+  return response.blob();
+}

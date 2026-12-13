@@ -1,31 +1,7 @@
-# Module Staff
+# Personnel administratif
 
-## Responsabilité
-Décrire la responsabilité métier du module.
+Ce module gère les profils des employés non enseignants d’un établissement. Les comptes utilisateurs et leurs adhésions restent gérés par les modules Identité et Établissements ; ce module conserve uniquement les informations professionnelles propres au personnel.
 
-## Components
-Composants React.
+La liste et le formulaire sont rendus par l’espace de travail partagé (`WorkspaceResource`). La configuration du module est `staff.workspace.ts` et utilise les routes école `GET/POST /staff` et `GET/PATCH/DELETE /staff/{id}`.
 
-## Hooks
-Hooks React.
-
-## Services
-Communication avec Laravel.
-
-## Queries
-Requêtes TanStack Query.
-
-## Mutations
-Création, modification et suppression.
-
-## DTOs et Types
-Structures des données.
-
-## Schemas
-Validation Zod.
-
-## Enums
-Énumérations métier.
-
-## Tests
-Tests unitaires et intégration.
+Les droits sont séparés : `staff.view` pour consulter, `staff.create` pour créer, `staff.update` pour modifier et `staff.manage` pour désactiver un profil.

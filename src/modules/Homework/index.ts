@@ -4,3 +4,4 @@
  * Point d'entrée public du module.
  * Exporter ici uniquement les éléments nécessaires.
  */
+export { homeworkDisplayLabels } from "./Utils/display-labels";

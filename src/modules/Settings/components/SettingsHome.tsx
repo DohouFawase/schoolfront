@@ -17,7 +17,12 @@ export function SettingsHome() {
   }
 
   const isAccount = kind === "parent" || kind === "student";
-  const canManageSchool = kind === "staff" && (can("schools.update") || can("grades.settings.manage"));
+  const canManageSchool = kind === "staff" && (
+    can("schools.update") ||
+    can("grades.settings.manage") ||
+    can("academics.years.update") ||
+    can("parents.manage")
+  );
 
   return (
     <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12">

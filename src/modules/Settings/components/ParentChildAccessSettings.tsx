@@ -11,6 +11,7 @@ const permissions = [
   ["grades", "Notes"],
   ["bulletins", "Bulletins"],
   ["attendance", "Présences"],
+  ["timetable", "Emploi du temps"],
   ["finance", "Frais et paiements"],
   ["homework", "Devoirs"],
   ["documents", "Documents"],

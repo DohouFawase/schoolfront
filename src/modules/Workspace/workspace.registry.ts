@@ -1,3 +1,5 @@
+import { staffWorkspaceModule } from "@/src/modules/Staff";
+
 export type WorkspaceField = {
   key: string;
   label: string;
@@ -13,7 +15,21 @@ export type WorkspaceField = {
     | "checkbox";
   required?: boolean;
   options?: { label: string; value: string }[];
-  optionSource?: "students" | "academic-years" | "school-classes" | "school-levels" | "rooms" | "subjects" | "enrollments" | "fee-categories" | "memberships" | "accounts" | "periods" | "exams" | "fees" | "homework";
+  optionSource?:
+    | "students"
+    | "academic-years"
+    | "school-classes"
+    | "school-levels"
+    | "rooms"
+    | "subjects"
+    | "enrollments"
+    | "fee-categories"
+    | "memberships"
+    | "accounts"
+    | "periods"
+    | "exams"
+    | "fees"
+    | "homework";
   dependsOn?: string;
   hint?: string;
 };
@@ -40,6 +56,7 @@ const genderOptions = [
 ];
 
 export const workspaceModules: WorkspaceModule[] = [
+  staffWorkspaceModule,
   {
     key: "academic-years",
     label: "Années scolaires",
@@ -113,7 +130,13 @@ export const workspaceModules: WorkspaceModule[] = [
     createPermission: "enrollments.manage",
     updatePermission: "enrollments.manage",
     fields: [
-      { key: "student_id", label: "Élève à inscrire", type: "select", optionSource: "students", required: true },
+      {
+        key: "student_id",
+        label: "Élève à inscrire",
+        type: "select",
+        optionSource: "students",
+        required: true,
+      },
       {
         key: "academic_year_id",
         label: "Année scolaire",
@@ -121,7 +144,13 @@ export const workspaceModules: WorkspaceModule[] = [
         optionSource: "academic-years",
         required: true,
       },
-      { key: "school_class_id", label: "Classe (facultatif)", type: "select", optionSource: "school-classes", dependsOn: "academic_year_id" },
+      {
+        key: "school_class_id",
+        label: "Classe (facultatif)",
+        type: "select",
+        optionSource: "school-classes",
+        dependsOn: "academic_year_id",
+      },
       { key: "student_identifier", label: "Identifiant scolaire" },
       {
         key: "registration_fee_amount",
@@ -130,37 +159,25 @@ export const workspaceModules: WorkspaceModule[] = [
       },
     ],
     updateFields: [
-      { key: "school_class_id", label: "Classe", type: "select", optionSource: "school-classes", dependsOn: "academic_year_id" },
-      { key: "status", label: "Statut" },
+      {
+        key: "school_class_id",
+        label: "Classe",
+        type: "select",
+        optionSource: "school-classes",
+        dependsOn: "academic_year_id",
+      },
       { key: "registration_fee_status", label: "État des frais" },
+      { key: "registration_fee_amount", label: "Frais d’inscription", type: "number" },
     ],
   },
   {
     key: "teachers",
     label: "Enseignants",
-    description: "Profils, affectations et disponibilités des enseignants.",
+    description: "Consultez les profils des enseignants. Pour créer un enseignant, utilisez Affectations des enseignants afin de saisir son nom et de l’affecter directement à une classe et une matière.",
     permission: "teachers.view",
     endpoint: "teachers",
-    createPermission: "teachers.manage",
     updatePermission: "teachers.manage",
     deletePermission: "teachers.manage",
-    fields: [
-      { key: "user_id", label: "Compte enseignant existant", type: "select", optionSource: "accounts", required: true, hint: "Sélectionnez le compte existant de cet enseignant." },
-      { key: "phone", label: "Téléphone" },
-      { key: "address", label: "Adresse" },
-      {
-        key: "qualifications",
-        label: "Qualifications (JSON)",
-        type: "json",
-        hint: 'Exemple : ["Licence"]',
-      },
-      {
-        key: "specialties",
-        label: "Spécialités (JSON)",
-        type: "json",
-        hint: 'Exemple : ["Mathématiques"]',
-      },
-    ],
     updateFields: [
       { key: "phone", label: "Téléphone" },
       { key: "address", label: "Adresse" },
@@ -177,7 +194,14 @@ export const workspaceModules: WorkspaceModule[] = [
     updatePermission: "parents.manage",
     deletePermission: "parents.manage",
     fields: [
-      { key: "user_id", label: "Compte parent existant", type: "select", optionSource: "accounts", required: true, hint: "Sélectionnez le compte existant du parent." },
+      {
+        key: "user_id",
+        label: "Compte parent existant",
+        type: "select",
+        optionSource: "accounts",
+        required: true,
+        hint: "Sélectionnez le compte existant du parent.",
+      },
       { key: "phone", label: "Téléphone" },
       { key: "address", label: "Adresse" },
       { key: "profession", label: "Profession" },
@@ -193,7 +217,7 @@ export const workspaceModules: WorkspaceModule[] = [
   {
     key: "classes",
     label: "Classes",
-    description: "Classes, effectifs et responsables pédagogiques.",
+    description: "Créer les classes de l’année scolaire et gérer leurs informations.",
     permission: "classes.view",
     endpoint: "classes",
     query: "academic-year",
@@ -208,19 +232,60 @@ export const workspaceModules: WorkspaceModule[] = [
         optionSource: "academic-years",
         required: true,
       },
-      { key: "school_level_id", label: "Niveau scolaire", type: "select", optionSource: "school-levels", required: true },
+      {
+        key: "school_level_id",
+        label: "Niveau scolaire",
+        type: "select",
+        optionSource: "school-levels",
+        required: true,
+      },
       { key: "name", label: "Nom de la classe", required: true },
       { key: "capacity", label: "Capacité", type: "number" },
-      { key: "teacher_membership_id", label: "Enseignant responsable", type: "select", optionSource: "memberships" },
+      {
+        key: "subject_limit",
+        label: "Nombre de matières autorisées dans la classe",
+        type: "number",
+        hint: "Facultatif. La limite s’applique au total des matières affectées à cette classe. Laissez vide pour ne pas fixer de limite.",
+      },
       { key: "room_id", label: "Salle", type: "select", optionSource: "rooms" },
     ],
     updateFields: [
-      { key: "school_level_id", label: "Niveau scolaire", type: "select", optionSource: "school-levels" },
+      {
+        key: "school_level_id",
+        label: "Niveau scolaire",
+        type: "select",
+        optionSource: "school-levels",
+      },
       { key: "name", label: "Nom" },
       { key: "capacity", label: "Capacité", type: "number" },
-      { key: "teacher_membership_id", label: "Enseignant responsable", type: "select", optionSource: "memberships" },
+      {
+        key: "subject_limit",
+        label: "Nombre de matières autorisées dans la classe",
+        type: "number",
+        hint: "Facultatif. La limite ne peut pas être inférieure au nombre de matières déjà affectées.",
+      },
+      {
+        key: "teacher_membership_id",
+        label: "Enseignant responsable",
+        type: "select",
+        optionSource: "memberships",
+      },
       { key: "room_id", label: "Salle", type: "select", optionSource: "rooms" },
     ],
+  },
+  {
+    key: "timetables",
+    label: "Emplois du temps",
+    description: "Affectations des matières et planning publié des classes.",
+    permission: "timetables.view",
+    endpoint: "classes",
+  },
+  {
+    key: "teaching-assignments",
+    label: "Affectations des enseignants",
+    description: "Associer les enseignants et les matières aux classes.",
+    permission: "teaching.assignments.view",
+    endpoint: "classes",
   },
   {
     key: "subjects",
@@ -251,7 +316,13 @@ export const workspaceModules: WorkspaceModule[] = [
     createPermission: "attendance.record",
     updatePermission: "attendance.update",
     fields: [
-      { key: "enrollment_id", label: "Inscription de l’élève", type: "select", optionSource: "enrollments", required: true },
+      {
+        key: "enrollment_id",
+        label: "Inscription de l’élève",
+        type: "select",
+        optionSource: "enrollments",
+        required: true,
+      },
       { key: "attendance_date", label: "Date", type: "date", required: true },
       {
         key: "status",
@@ -304,9 +375,25 @@ export const workspaceModules: WorkspaceModule[] = [
       { key: "amount", label: "Montant", type: "number", required: true },
       { key: "currency", label: "Devise", hint: "Exemple : XOF" },
       { key: "due_at", label: "Échéance", type: "date" },
-      { key: "academic_year_id", label: "Année scolaire", type: "select", optionSource: "academic-years" },
-      { key: "school_class_id", label: "Classe concernée", type: "select", optionSource: "school-classes", dependsOn: "academic_year_id" },
-      { key: "fee_category_id", label: "Catégorie de frais", type: "select", optionSource: "fee-categories" },
+      {
+        key: "academic_year_id",
+        label: "Année scolaire",
+        type: "select",
+        optionSource: "academic-years",
+      },
+      {
+        key: "school_class_id",
+        label: "Classe concernée",
+        type: "select",
+        optionSource: "school-classes",
+        dependsOn: "academic_year_id",
+      },
+      {
+        key: "fee_category_id",
+        label: "Catégorie de frais",
+        type: "select",
+        optionSource: "fee-categories",
+      },
     ],
     updateFields: [
       { key: "name", label: "Nom" },
@@ -334,8 +421,20 @@ export const workspaceModules: WorkspaceModule[] = [
     updatePermission: "homework.update",
     deletePermission: "homework.delete",
     fields: [
-      { key: "school_class_id", label: "Classe concernée", type: "select", optionSource: "school-classes", required: true },
-      { key: "subject_id", label: "Matière", type: "select", optionSource: "subjects", required: true },
+      {
+        key: "school_class_id",
+        label: "Classe concernée",
+        type: "select",
+        optionSource: "school-classes",
+        required: true,
+      },
+      {
+        key: "subject_id",
+        label: "Matière",
+        type: "select",
+        optionSource: "subjects",
+        required: true,
+      },
       { key: "title", label: "Titre", required: true },
       {
         key: "instructions",
@@ -401,8 +500,8 @@ export const workspaceModules: WorkspaceModule[] = [
   },
   {
     key: "school-levels",
-    label: "Niveaux scolaires",
-    description: "Niveaux et cycles de l’établissement.",
+    label: "Cycles et niveaux",
+    description: "Cycles, niveaux scolaires et catalogue des matières.",
     permission: "schools.view",
     endpoint: "levels",
     createPermission: "schools.update",
