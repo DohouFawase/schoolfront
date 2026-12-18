@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/core/Auth/use-auth";
 import { useAppSelector } from "@/src/store/hooks";
@@ -50,8 +51,8 @@ export function NotificationPreferences() {
     finally { setSaving(false); }
   }
 
-  return <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-4xl space-y-6">
-    <div><Link href="/dashboard/settings" className="text-sm font-medium text-blue-800 hover:underline">← Préférences</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school?.name ?? "Mon compte"}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Notifications</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Choisissez pour chaque sujet si vous voulez recevoir les notifications dans votre espace, par e-mail, ou par les deux moyens.</p></div>
+  return <main className="min-h-dvh bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-4xl space-y-6">
+    <div><Link href="/dashboard/settings" className="inline-flex items-center gap-1 text-sm font-medium text-blue-800 hover:underline"><ArrowLeft aria-hidden="true" className="size-4" /> Préférences</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school?.name ?? "Mon compte"}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Notifications</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Choisissez pour chaque sujet si vous voulez recevoir les notifications dans votre espace, par e-mail, ou par les deux moyens.</p></div>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}{saved && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">Vos préférences sont enregistrées.</p>}
     {loading || !data ? <div className="h-80 animate-pulse rounded-3xl bg-white" /> : <section className="divide-y divide-slate-100 rounded-3xl border border-slate-200 bg-white px-6 shadow-sm sm:px-8">
       {data.preferences.map((preference) => <div key={preference.notification_type} className="grid gap-4 py-5 sm:grid-cols-[1fr_auto_auto] sm:items-center"><div><h2 className="font-medium text-slate-900">{labels[preference.notification_type].title}</h2><p className="mt-1 text-sm text-slate-500">{labels[preference.notification_type].description}</p></div>{(["internal", "email"] as const).map((channel) => <label key={channel} className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={preference.channels.includes(channel)} onChange={(event) => toggle(preference.notification_type, channel, event.target.checked)} />{channel === "internal" ? "Dans mon espace" : "Par e-mail"}</label>)}</div>)}

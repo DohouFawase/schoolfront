@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { usePermission } from "@/src/core/Permissions/use-permission";
 import { useAppSelector } from "@/src/store/hooks";
@@ -82,10 +83,10 @@ export default function GradeSettingsPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12">
+    <main className="min-h-dvh bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <Link href="/dashboard" className="text-sm font-medium text-blue-800 hover:underline">← Tableau de bord</Link>
+          <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm font-medium text-blue-800 hover:underline"><ArrowLeft aria-hidden="true" className="size-4" /> Tableau de bord</Link>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">{school.name}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Règles de notation</h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">L’administration définit ici le cadre de calcul de l’établissement. Les enseignants saisissent les notes ; ces règles déterminent les moyennes et les classements.</p>

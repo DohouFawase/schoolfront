@@ -17,11 +17,18 @@ export default function LoginPage() {
             ["parent", "Parent"],
           ],
         },
-        { name: "school", label: "Identifiant de l’établissement", onlyFor: ["student", "parent"] },
+        {
+          name: "school",
+          label: "Identifiant de l’établissement",
+          onlyFor: ["student", "parent"],
+        },
         { name: "identifier", label: "E-mail ou matricule" },
         { name: "password", label: "Mot de passe", type: "password" },
       ]}
-      links={[["/forgot-password", "Mot de passe oublié ?"], ["/register", "Créer un compte"]]}
+      links={[
+        ["/forgot-password", "Mot de passe oublié ?"],
+        ["/register", "Créer un compte"],
+      ]}
     />
   );
 }

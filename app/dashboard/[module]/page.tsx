@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { WorkspaceResource } from "@/src/modules/Workspace/WorkspaceResource";
 import { TimetableWorkspace } from "@/src/modules/Timetables/TimetableWorkspace";
@@ -6,7 +7,16 @@ import { TeachingAssignmentsWorkspace } from "@/src/modules/Classes/TeachingAssi
 import { ClassCycleSetupWorkspace } from "@/src/modules/Classes/ClassCycleSetupWorkspace";
 import { getWorkspaceModule } from "@/src/modules/Workspace/workspace.registry";
 
-export default async function WorkspaceModulePage({ params }: PageProps<"/dashboard/[module]">) {
+export default function WorkspaceModulePage({ params, searchParams }: PageProps<"/dashboard/[module]">) {
+  return (
+    <Suspense fallback={<main className="p-6 text-sm text-slate-600">Chargement de l’espace…</main>}>
+      <ResolvedWorkspaceModulePage params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResolvedWorkspaceModulePage({ params, searchParams }: PageProps<"/dashboard/[module]">) {
+  void searchParams;
   const { module: key } = await params;
   const workspace = getWorkspaceModule(key);
   if (!workspace) notFound();

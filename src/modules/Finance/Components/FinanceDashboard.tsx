@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@/src/core/Permissions/use-permission";
 import { useAppSelector } from "@/src/store/hooks";
@@ -173,9 +174,9 @@ export function FinanceDashboard() {
           <p className="mt-2 text-sm text-slate-600">Suivez les encaissements, les frais et les reçus de l’établissement.</p>
         </div>
         <nav className="flex flex-wrap gap-2">
-          {can("finance.ledger.view") && <a href="/dashboard/accounting/ledger" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Grand livre SYSCOHADA</a>}
-          {can("finance.fees.view") && <a href="/dashboard/fees" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Gérer les frais</a>}
-          {can("finance.fees.manage") && <a href="/dashboard/fee-categories" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Catégories de frais</a>}
+          {can("finance.ledger.view") && <Link href="/dashboard/accounting/ledger" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Grand livre SYSCOHADA</Link>}
+          {can("finance.fees.view") && <Link href="/dashboard/fees" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Gérer les frais</Link>}
+          {can("finance.fees.manage") && <Link href="/dashboard/fee-categories" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Catégories de frais</Link>}
           {can("finance.payments.view") && <a href="#payments" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">Historique des paiements</a>}
         </nav>
       </header>

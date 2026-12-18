@@ -11,9 +11,23 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     ...(body !== undefined ? { body: isFormData ? body : JSON.stringify(body) } : {}),
     cache: "no-store",
   });
-  const data = await response.json().catch(() => null) as { message?: string; errors?: Record<string, string[]> } | null;
-  if (!response.ok) throw new ApiError(data?.message ?? "La requête a échoué.", response.status, data?.errors);
+  const data = await response.json().catch(() => null) as { code?: string; message?: string; errors?: Record<string, string[]> } | null;
+  if (!response.ok) {
+    redirectIfSessionExpired(response.status, data?.code);
+    throw new ApiError(data?.message ?? "La requête a échoué.", response.status, data?.errors);
+  }
   return data as T;
+}
+
+function redirectIfSessionExpired(status: number, code?: string): void {
+  if (
+    status === 401 &&
+    code === "SESSION_EXPIRED" &&
+    typeof window !== "undefined" &&
+    window.location.pathname !== "/login"
+  ) {
+    window.location.replace("/login");
+  }
 }
 
 export async function apiDownload(path: string): Promise<Blob> {
@@ -22,7 +36,8 @@ export async function apiDownload(path: string): Promise<Blob> {
     cache: "no-store",
   });
   if (!response.ok) {
-    const data = await response.json().catch(() => null) as { message?: string } | null;
+    const data = await response.json().catch(() => null) as { code?: string; message?: string } | null;
+    redirectIfSessionExpired(response.status, data?.code);
     throw new ApiError(data?.message ?? "Le téléchargement a échoué.", response.status);
   }
   return response.blob();

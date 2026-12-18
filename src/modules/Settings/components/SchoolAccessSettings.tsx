@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/core/Auth/use-auth";
 import { usePermission } from "@/src/core/Permissions/use-permission";
@@ -139,14 +140,14 @@ export function SchoolAccessSettings() {
     );
 
   return (
-    <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12">
+    <main className="min-h-dvh bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
           <Link
             href="/dashboard/settings"
-            className="text-sm font-medium text-blue-800 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-blue-800 hover:underline"
           >
-            ← Configuration
+            <ArrowLeft aria-hidden="true" className="size-4" /> Configuration
           </Link>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">
             {school.name}

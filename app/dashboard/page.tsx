@@ -7,6 +7,20 @@ import { useAppSelector } from "@/src/store/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { schoolApi } from "@/src/core/API/school-api";
 import { FinanceDashboard } from "@/src/modules/Finance";
+import { workspaceModules } from "@/src/modules/Workspace/workspace.registry";
+import {
+  ArrowRight,
+  Banknote,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesCombined,
+  CheckSquare,
+  FileText,
+  School,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 const accountLabels = {
   staff: "Personnel",
@@ -27,6 +41,26 @@ const roleLabels: Record<string, string> = {
   Director: "Directeur",
 };
 
+const quickLinkIcons: Record<string, LucideIcon> = {
+  "academic-years": CalendarDays,
+  students: UsersRound,
+  enrollments: FileText,
+  teachers: School,
+  parents: UsersRound,
+  classes: School,
+  timetables: CalendarDays,
+  subjects: BookOpen,
+  attendance: CheckSquare,
+  fees: Banknote,
+  payments: Banknote,
+  homework: BookOpen,
+  documents: FileText,
+  notifications: Bell,
+  "school-levels": School,
+  "finance-report": ChartNoAxesCombined,
+  "attendance-report": ChartNoAxesCombined,
+};
+
 export default function DashboardPage() {
   const { status, user, kind, roles, permissions } = useAuth();
   const { can } = usePermission();
@@ -39,7 +73,7 @@ export default function DashboardPage() {
 
   if (status === "unknown" || status === "loading") {
     return (
-      <main className="min-h-dvh bg-slate-50 px-5 py-10 sm:px-8">
+      <main className="min-h-dvh bg-[var(--background)] px-5 py-10 sm:px-8">
         <div className="mx-auto max-w-5xl animate-pulse space-y-5">
           <div className="h-48 rounded-3xl bg-white shadow-sm" />
           <div className="h-36 rounded-3xl bg-white shadow-sm" />
@@ -50,7 +84,7 @@ export default function DashboardPage() {
 
   if (!user || !kind) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-5">
+      <main className="flex min-h-dvh items-center justify-center bg-[var(--background)] px-5">
         <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
           <h1 className="text-xl font-semibold text-slate-900">Session non disponible</h1>
           <p className="mt-2 text-sm text-slate-600">Reconnectez-vous pour accéder à votre espace.</p>
@@ -62,18 +96,19 @@ export default function DashboardPage() {
 
   const displayRoles = roles.length ? roles.map((role) => roleLabels[role] ?? role) : [accountLabels[kind]];
   const visiblePermissions = permissions.slice(0, 8);
+  const quickLinks = workspaceModules
+    .filter((module) => can(module.permission))
+    .slice(0, 4);
 
   if (kind === "staff" && roles.includes("Accountant")) return <FinanceDashboard />;
 
   return (
-    <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <section className="relative overflow-hidden rounded-[2rem] bg-[#102a56] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border border-white/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-24 size-80 rounded-full bg-blue-400/10 blur-3xl" />
+    <main className="page-container">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-[var(--navy)] p-7 text-white shadow-lg sm:p-9">
           <div className="relative">
-            <p className="text-sm font-medium text-blue-200">{tenant?.name ?? "SCHOLLFOLLOW"}</p>
-            <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <p className="text-sm font-medium text-blue-200">{tenant?.name ?? "OMO ILÉ ÌWÉ"}</p>
+            <h1 className="mt-4 text-[28px] font-semibold tracking-tight sm:text-[32px]">
               Bonjour {user.name || "et bienvenue"}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100/85 sm:text-base">
@@ -89,7 +124,7 @@ export default function DashboardPage() {
         </section>
 
         <section className="grid gap-5 md:grid-cols-[0.85fr_1.15fr]">
-          <article className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
+          <article className="surface-card p-6 sm:p-7">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Mon profil</p>
             <h2 className="mt-4 text-xl font-semibold text-slate-900">{user.name}</h2>
             <p className="mt-1 break-all text-sm text-slate-500">{user.email ?? "Adresse e-mail non renseignée"}</p>
@@ -111,7 +146,7 @@ export default function DashboardPage() {
             </dl>
           </article>
 
-          <article className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
+          <article className="surface-card p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Accès du compte</p>
@@ -153,23 +188,34 @@ export default function DashboardPage() {
         </section>
 
         {kind === "staff" && can("schools.view") && (
-          <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
+          <section className="surface-card p-6 sm:p-7">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Données Laravel</p><h2 className="mt-2 text-xl font-semibold text-slate-900">Vue de l’établissement</h2></div>
+              <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Repères de l’établissement</p><h2 className="mt-2 text-xl font-semibold text-slate-900">Indicateurs clés</h2></div>
               {schoolDashboard.data?.active_academic_year?.name && <p className="text-sm text-slate-600">Année active : <span className="font-semibold text-slate-900">{schoolDashboard.data.active_academic_year.name}</span></p>}
             </div>
             {schoolDashboard.isPending ? <p className="mt-5 text-sm text-slate-500">Chargement des indicateurs…</p> : schoolDashboard.isError ? <p className="mt-5 text-sm text-slate-600">Les indicateurs ne sont pas disponibles pour le moment.</p> : <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(schoolDashboard.data?.counts ?? {}).map(([key, value]) => <div key={key} className="rounded-2xl bg-slate-50 p-4"><dt className="text-sm capitalize text-slate-500">{key.replaceAll("_", " ")}</dt><dd className="mt-2 text-2xl font-semibold text-slate-900">{value}</dd></div>)}</dl>}
           </section>
         )}
 
+        {kind === "staff" && quickLinks.length > 0 && (
+          <section>
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--text-muted)]">Raccourcis</p><h2 className="mt-1 text-lg font-semibold text-[var(--text)]">Accès rapides</h2></div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {quickLinks.map((module) => { const QuickIcon = quickLinkIcons[module.key] ?? School; return <Link key={module.key} href={`/dashboard/${module.key}`} className="surface-card group p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><span className="flex size-10 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]"><QuickIcon aria-hidden="true" className="size-5" strokeWidth={1.7} /></span><h3 className="mt-4 text-sm font-semibold text-[var(--text)]">{module.label}</h3><p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{module.description}</p><span className="mt-4 inline-flex items-center text-xs font-semibold text-[var(--primary)]">Ouvrir <ArrowRight aria-hidden="true" className="ml-1 size-3.5 transition-transform group-hover:translate-x-1" /></span></Link>; })}
+            </div>
+          </section>
+        )}
+
         {(kind === "parent" || kind === "student" || can("schools.update") || can("grades.settings.manage")) && (
-          <Link href="/dashboard/settings" className="group flex items-center justify-between gap-5 rounded-3xl border border-blue-100 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md sm:p-7">
+          <Link href="/dashboard/settings" className="group flex items-center justify-between gap-5 rounded-[var(--radius-xl)] border border-blue-100 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md sm:p-7">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">{kind === "parent" || kind === "student" ? "Mon compte" : "Administration scolaire"}</p>
               <h2 className="mt-2 text-xl font-semibold text-slate-900">{kind === "parent" || kind === "student" ? "Mes préférences" : "Configuration"}</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{kind === "parent" || kind === "student" ? "Choisissez comment recevoir les informations de l’établissement." : "Gérez les règles scolaires et les options de connexion des élèves."}</p>
             </div>
-            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-800 transition group-hover:translate-x-1">→</span>
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-800 transition group-hover:translate-x-1"><ArrowRight className="size-5" /></span>
           </Link>
         )}
       </div>

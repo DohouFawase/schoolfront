@@ -421,7 +421,7 @@ create_file "$PROVIDERS/redux-provider.tsx" \
 # --------------------------------------------------
 
 create_file ".env.example" \
-'NEXT_PUBLIC_APP_NAME="School Platform"
+'NEXT_PUBLIC_APP_NAME="OMO ILÉ ÌWÉ"
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1
 NEXT_PUBLIC_APP_URL=http://localhost:3000'
 

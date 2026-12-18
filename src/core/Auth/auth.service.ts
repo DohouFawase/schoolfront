@@ -3,6 +3,7 @@ import type { AuthContext } from "./auth.types";
 
 export interface AuthResult {
   ok: boolean;
+  code?: string;
   message?: string;
   redirect?: string;
   errors?: Record<string, string[]>;

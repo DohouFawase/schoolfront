@@ -1,4 +1,5 @@
 import { portalApi, schoolApi } from "@/src/core/API/school-api";
+import { apiRequest } from "@/src/core/API/interceptors";
 import type {
   AccountSettingsKind,
   NotificationCategory,
@@ -102,6 +103,48 @@ export async function saveParentProfile(
   >,
 ): Promise<ParentAccountProfile> {
   return portalApi.patch("parent", "profile", profile);
+}
+
+export interface StudentAccountProfile {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  address: string | null;
+  birth_place: string | null;
+}
+
+export async function getStudentAccountProfile(): Promise<StudentAccountProfile> {
+  const response = await portalApi.get<StudentAccountProfile | { data: StudentAccountProfile & { account?: { email?: string | null } } }>("student", "profile");
+  const student = ("data" in response ? response.data : response) as StudentAccountProfile & { account?: { email?: string | null } };
+  return { ...student, email: student.email ?? student.account?.email ?? null };
+}
+
+export async function saveStudentAccountProfile(profile: Pick<StudentAccountProfile, "first_name" | "last_name" | "address" | "birth_place">): Promise<StudentAccountProfile> {
+  const response = await portalApi.patch<StudentAccountProfile | { data: StudentAccountProfile & { account?: { email?: string | null } } }>("student", "profile", profile);
+  const student = ("data" in response ? response.data : response) as StudentAccountProfile & { account?: { email?: string | null } };
+  return { ...student, email: student.email ?? student.account?.email ?? null };
+}
+
+export async function saveOwnUserProfile(name: string): Promise<{ name: string; email: string | null }> {
+  const response = await apiRequest<{ name?: string; email?: string | null; data?: { name: string; email: string | null } }>("me/profile", { method: "PATCH", body: { name } });
+  const user = response.data ?? response;
+  return { name: user.name ?? name, email: user.email ?? null };
+}
+
+export interface StaffAccountProfile {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+}
+
+export async function getStaffAccountProfile(schoolId: string | number): Promise<StaffAccountProfile> {
+  return schoolApi.get(schoolId, "me/profile");
+}
+
+export async function saveStaffAccountProfile(schoolId: string | number, profile: StaffAccountProfile): Promise<StaffAccountProfile> {
+  return schoolApi.patch(schoolId, "me/profile", profile);
 }
 
 export async function changeParentPassword(values: {

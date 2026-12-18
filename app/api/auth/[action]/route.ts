@@ -2,7 +2,7 @@ import { authSchemas } from "@/src/schemas/auth.schema";
 import { authConfig } from "@/src/core/Auth/auth.config";
 import { backendBaseError, currentContext, login, logout } from "@/src/core/Auth/auth-server";
 import { laravel } from "@/src/core/API/client";
-import { getSession, saveSession } from "@/src/core/Auth/session";
+import { clearSession, getSession, saveSession } from "@/src/core/Auth/session";
 
 type RouteContext = { params: Promise<{ action: string }> };
 const endpointByAction: Record<string, string> = {
@@ -17,7 +17,14 @@ export async function GET(_request: Request, { params }: RouteContext) {
   const { action } = await params;
   if (action !== "me") return Response.json({ message: "Action inconnue." }, { status: 404 });
   const context = await currentContext();
-  return context ? Response.json({ ok: true, context }) : Response.json({ ok: false }, { status: 401 });
+  if (!context) {
+    await clearSession();
+    return Response.json(
+      { ok: false, code: "SESSION_EXPIRED", message: "Votre session a expiré. Reconnectez-vous." },
+      { status: 401 },
+    );
+  }
+  return Response.json({ ok: true, context });
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
@@ -33,7 +40,12 @@ export async function POST(request: Request, { params }: RouteContext) {
     const body = await request.json();
     const parsed = authSchemas.password.safeParse(body);
     if (!parsed.success) return Response.json({ message: "Vérifiez les champs saisis.", errors: parsed.error.flatten().fieldErrors }, { status: 422 });
-    const response = await laravel(authConfig.api.changePassword, { method: "PUT", body: parsed.data, token: session.token, school: session.school });
+    const passwordEndpoint = session.kind === "staff"
+      ? "/password"
+      : session.kind === "parent"
+        ? "/parent/password"
+        : authConfig.api.changePassword;
+    const response = await laravel(passwordEndpoint, { method: "PUT", body: parsed.data, token: session.token, school: session.school });
     if (response.status >= 200 && response.status < 300) {
       session.mustChangePassword = false;
       await saveSession(session);

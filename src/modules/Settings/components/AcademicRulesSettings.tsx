@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/src/core/Auth/use-auth";
 import { usePermission } from "@/src/core/Permissions/use-permission";
@@ -112,8 +113,8 @@ export function AcademicRulesSettings() {
   const rulesLoading = Boolean(yearId) && loadedYearId !== yearId;
   const hasCurrentRules = loadedYearId === yearId && form !== null;
 
-  return <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-5xl space-y-6">
-    <div><Link href="/dashboard/settings" className="text-sm font-medium text-blue-800 hover:underline">← Configuration</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school.name}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Règles de l’année scolaire</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Définissez les seuils de réussite, les coefficients des périodes, les arrondis et les conditions de passage propres à chaque année.</p></div>
+  return <main className="min-h-dvh bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-5xl space-y-6">
+    <div><Link href="/dashboard/settings" className="inline-flex items-center gap-1 text-sm font-medium text-blue-800 hover:underline"><ArrowLeft aria-hidden="true" className="size-4" /> Configuration</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school.name}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Règles de l’année scolaire</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Définissez les seuils de réussite, les coefficients des périodes, les arrondis et les conditions de passage propres à chaque année.</p></div>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}{saved && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">Les règles de cette année sont enregistrées.</p>}
     {!years.length && !loading && !error ? <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Créez d’abord une année scolaire pour définir ses règles.</p> : <>
       <label className={labelClass}>Année scolaire<select className={`${fieldClass} max-w-md`} value={yearId} onChange={(event) => setYearId(event.target.value)}>{years.map((year) => <option key={year.id} value={year.id}>{year.name}{year.status === "closed" ? " — clôturée" : year.status === "active" ? " — active" : " — planifiée"}</option>)}</select></label>

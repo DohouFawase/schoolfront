@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@/src/core/Permissions/use-permission";
@@ -96,7 +97,7 @@ export function SchoolProfileSettings() {
         queryKey: ["school-dashboard", school?.id],
       });
       if (school)
-        dispatch(setTenant({ ...school, name: data.name, slug: data.slug }));
+        dispatch(setTenant({ ...school, name: data.name, slug: data.slug, logo_url: data.logo_url }));
       setLogo(null);
     },
   });
@@ -123,9 +124,9 @@ export function SchoolProfileSettings() {
       <header>
         <Link
           href="/dashboard/settings"
-          className="text-sm font-semibold text-blue-800 hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-blue-800 hover:underline"
         >
-          ← Configuration
+          <ArrowLeft aria-hidden="true" className="size-4" /> Configuration
         </Link>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[.16em] text-blue-700">
           {school.name}

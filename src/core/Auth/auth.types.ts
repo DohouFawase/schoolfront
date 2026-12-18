@@ -1,4 +1,6 @@
 /** Types utilisateur et authentification. */
+import type { TenantSummary } from "../Tenancy/tenant.types";
+
 export type AccountKind = "staff" | "student" | "parent";
 
 export interface SessionUser {
@@ -13,5 +15,5 @@ export interface AuthContext {
   user: SessionUser;
   roles: string[];
   permissions: string[];
-  tenant: { id: string | number; name: string; slug: string } | null;
+  tenant: TenantSummary | null;
 }

@@ -14,6 +14,9 @@ export type WorkspaceField = {
     | "select"
     | "checkbox";
   required?: boolean;
+  requiredWhen?: { field: string; equals: string };
+  min?: number;
+  max?: number;
   options?: { label: string; value: string }[];
   optionSource?:
     | "students"
@@ -29,7 +32,8 @@ export type WorkspaceField = {
     | "periods"
     | "exams"
     | "fees"
-    | "homework";
+    | "homework"
+    | "series";
   dependsOn?: string;
   hint?: string;
 };
@@ -165,8 +169,19 @@ export const workspaceModules: WorkspaceModule[] = [
         type: "select",
         optionSource: "school-classes",
         dependsOn: "academic_year_id",
+        required: true,
       },
-      { key: "registration_fee_status", label: "État des frais" },
+      {
+        key: "registration_fee_status",
+        label: "État des frais",
+        type: "select",
+        options: [
+          { label: "Non enregistré", value: "not_recorded" },
+          { label: "Non exigés pour l’année en cours", value: "not_required" },
+          { label: "À vérifier", value: "pending" },
+          { label: "Dispensés", value: "waived" },
+        ],
+      },
       { key: "registration_fee_amount", label: "Frais d’inscription", type: "number" },
     ],
   },
@@ -190,7 +205,6 @@ export const workspaceModules: WorkspaceModule[] = [
     description: "Comptes parents associés aux élèves.",
     permission: "parents.view",
     endpoint: "parents",
-    createPermission: "parents.manage",
     updatePermission: "parents.manage",
     deletePermission: "parents.manage",
     fields: [
@@ -239,6 +253,7 @@ export const workspaceModules: WorkspaceModule[] = [
         optionSource: "school-levels",
         required: true,
       },
+      { key: "school_series_id", label: "Série (lycée)", type: "select", optionSource: "series", dependsOn: "school_level_id" },
       { key: "name", label: "Nom de la classe", required: true },
       { key: "capacity", label: "Capacité", type: "number" },
       {
@@ -256,6 +271,7 @@ export const workspaceModules: WorkspaceModule[] = [
         type: "select",
         optionSource: "school-levels",
       },
+      { key: "school_series_id", label: "Série (lycée)", type: "select", optionSource: "series", dependsOn: "school_level_id" },
       { key: "name", label: "Nom" },
       { key: "capacity", label: "Capacité", type: "number" },
       {
@@ -334,8 +350,8 @@ export const workspaceModules: WorkspaceModule[] = [
           value,
         })),
       },
-      { key: "late_minutes", label: "Minutes de retard", type: "number" },
-      { key: "absence_reason", label: "Motif d’absence", type: "textarea" },
+      { key: "late_minutes", label: "Minutes de retard", type: "number", min: 1, max: 600, requiredWhen: { field: "status", equals: "late" } },
+      { key: "absence_reason", label: "Motif d’absence", type: "textarea", requiredWhen: { field: "status", equals: "absent" } },
     ],
     updateFields: [
       {
@@ -347,7 +363,7 @@ export const workspaceModules: WorkspaceModule[] = [
           value,
         })),
       },
-      { key: "late_minutes", label: "Minutes de retard", type: "number" },
+      { key: "late_minutes", label: "Minutes de retard", type: "number", min: 1, max: 600, requiredWhen: { field: "status", equals: "late" } },
       { key: "absence_reason", label: "Motif", type: "textarea" },
     ],
   },
@@ -397,10 +413,38 @@ export const workspaceModules: WorkspaceModule[] = [
     ],
     updateFields: [
       { key: "name", label: "Nom" },
-      { key: "type", label: "Type" },
+      {
+        key: "type",
+        label: "Type",
+        type: "select",
+        required: true,
+        options: ["registration", "tuition", "other"].map((value) => ({
+          label: value,
+          value,
+        })),
+      },
       { key: "amount", label: "Montant", type: "number" },
       { key: "currency", label: "Devise" },
       { key: "due_at", label: "Échéance", type: "date" },
+      {
+        key: "academic_year_id",
+        label: "Année scolaire",
+        type: "select",
+        optionSource: "academic-years",
+      },
+      {
+        key: "school_class_id",
+        label: "Classe concernée",
+        type: "select",
+        optionSource: "school-classes",
+        dependsOn: "academic_year_id",
+      },
+      {
+        key: "fee_category_id",
+        label: "Catégorie de frais",
+        type: "select",
+        optionSource: "fee-categories",
+      },
       { key: "is_active", label: "Actif", type: "checkbox" },
     ],
   },
@@ -433,6 +477,7 @@ export const workspaceModules: WorkspaceModule[] = [
         label: "Matière",
         type: "select",
         optionSource: "subjects",
+        dependsOn: "school_class_id",
         required: true,
       },
       { key: "title", label: "Titre", required: true },

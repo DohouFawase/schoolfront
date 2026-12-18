@@ -53,6 +53,7 @@ function apiError(response: { status: number; data: unknown }) {
         typeof data.message === "string"
           ? data.message
           : "La requête a échoué.",
+      code: typeof data.code === "string" ? data.code : undefined,
       errors: record(data.errors),
     },
     { status: response.status },
@@ -120,6 +121,7 @@ export async function login(body: JsonRecord): Promise<Response> {
         id: schoolId,
         name: text(firstSchool.name),
         slug: text(firstSchool.slug),
+        logo_url: typeof firstSchool.logo_url === "string" ? firstSchool.logo_url : null,
       };
       accessResponse = await laravel(
         `/schools/${encodeURIComponent(String(schoolId))}/access`,

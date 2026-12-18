@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/src/core/Auth/use-auth";
 import { usePermission } from "@/src/core/Permissions/use-permission";
@@ -53,8 +54,8 @@ export function ParentChildAccessSettings() {
   if (kind !== "staff" || !canManageParents) return <main className="mx-auto max-w-3xl p-6"><div className="rounded-2xl bg-amber-50 p-5 text-amber-900">La gestion des accès parent-enfant est réservée au personnel autorisé.</div></main>;
   if (!school) return <main className="p-6">Aucun établissement actif n’est sélectionné.</main>;
 
-  return <main className="min-h-dvh bg-[#f3f6fb] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-5xl space-y-6">
-    <div><Link href="/dashboard/settings" className="text-sm font-medium text-blue-800 hover:underline">← Configuration</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school.name}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Accès parent-enfant</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Définissez séparément les informations consultables par chaque responsable pour chaque enfant. Ces autorisations sont isolées par établissement et leur historique est conservé.</p></div>
+  return <main className="min-h-dvh bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-12"><div className="mx-auto max-w-5xl space-y-6">
+    <div><Link href="/dashboard/settings" className="inline-flex items-center gap-1 text-sm font-medium text-blue-800 hover:underline"><ArrowLeft aria-hidden="true" className="size-4" /> Configuration</Link><p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-blue-700">{school.name}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Accès parent-enfant</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Définissez séparément les informations consultables par chaque responsable pour chaque enfant. Ces autorisations sont isolées par établissement et leur historique est conservé.</p></div>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
     {loading ? <div className="h-80 animate-pulse rounded-3xl bg-white" /> : links.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Aucun lien parent-enfant actif n’a été trouvé dans cet établissement.</p> : <div className="space-y-4">{links.map((link) => <section key={link.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">{link.relationship_type}</p><h2 className="mt-1 text-lg font-semibold text-slate-950">{link.student_name}</h2><p className="mt-1 text-sm text-slate-600">{link.parent_name ?? "Responsable"}{link.parent_email ? ` · ${link.parent_email}` : ""}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${link.status === "active" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{link.status === "active" ? "Actif" : link.status}</span></div>

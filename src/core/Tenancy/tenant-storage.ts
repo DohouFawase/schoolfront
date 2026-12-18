@@ -10,7 +10,7 @@ export function readTenantDisplay(): TenantSummary | null {
     if (!value || typeof value !== "object") return null;
     const tenant = value as Partial<TenantSummary>;
     return tenant.id !== undefined && typeof tenant.name === "string" && typeof tenant.slug === "string"
-      ? { id: tenant.id, name: tenant.name, slug: tenant.slug }
+      ? { id: tenant.id, name: tenant.name, slug: tenant.slug, logo_url: typeof tenant.logo_url === "string" ? tenant.logo_url : null }
       : null;
   } catch { return null; }
 }

@@ -6,7 +6,7 @@ const frenchFields: Record<string, string> = {
   fee_category_id: "Catégorie de frais", fee_id: "Frais", homework_id: "Devoir", evaluation_id: "Évaluation",
   teacher_membership_id: "Enseignant", user_id: "Compte", attendance_date: "Date de présence", scheduled_at: "Date prévue",
   due_at: "Échéance", starts_on: "Date de début", ends_on: "Date de fin", created_at: "Créé le", updated_at: "Modifié le",
-  first_name: "Prénom", last_name: "Nom de famille", email: "E-mail", phone: "Téléphone",
+  first_name: "Prénom", last_name: "Nom", email: "E-mail", phone: "Téléphone",
   school_identifier: "Identifiant scolaire", enrollment_number: "Numéro d’inscription", capacity: "Capacité",
   sequence_number: "Numéro", maximum_score: "Note maximale", coefficient: "Coefficient", late_minutes: "Minutes de retard",
   absence_reason: "Motif de l’absence", building: "Bâtiment", cycle: "Cycle", position: "Ordre", is_active: "Actif",

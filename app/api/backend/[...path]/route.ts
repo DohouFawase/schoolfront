@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { laravel } from "@/src/core/API/client";
 import { authConfig } from "@/src/core/Auth/auth.config";
-import { getSession, saveSession } from "@/src/core/Auth/session";
+import { clearSession, getSession, saveSession } from "@/src/core/Auth/session";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 const allowedMethods = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
@@ -20,8 +20,13 @@ async function forward(request: NextRequest, context: RouteContext) {
     );
   }
   const session = await getSession();
-  if (!session)
-    return Response.json({ message: "Session expirée." }, { status: 401 });
+  if (!session) {
+    await clearSession();
+    return Response.json(
+      { code: "SESSION_EXPIRED", message: "Votre session a expiré. Reconnectez-vous." },
+      { status: 401 },
+    );
+  }
   const { path } = await context.params;
   if (
     !path.length ||
@@ -62,6 +67,13 @@ async function forward(request: NextRequest, context: RouteContext) {
       await saveSession(session);
       response = await requestBackend(session.token, endpoint);
     }
+  }
+  if (response.status === 401) {
+    await clearSession();
+    return Response.json(
+      { code: "SESSION_EXPIRED", message: "Votre session a expiré. Reconnectez-vous." },
+      { status: 401 },
+    );
   }
   const data = response.data;
   let payload: string | ArrayBuffer;
